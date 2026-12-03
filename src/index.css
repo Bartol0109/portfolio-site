@@ -317,28 +317,6 @@ body.mobile-menu-open .hamburger-line:nth-child(3) { transform: translateY(-6.5p
 .section-title { margin: 0 0 0.6rem; font-size: clamp(2.2rem, 5vw, 4rem); font-weight: 520; letter-spacing: -0.05em; line-height: 0.95; }
 .section-note, .portfolio-intro, .updates-subtitle, .contact-intro { color: var(--muted); margin: 0; max-width: 36rem; }
 .section-head { margin-bottom: 1.2rem; }
-.current-work { margin: 0 0 1.5rem; max-width: 42rem; }
-.current-work-label {
-  margin: 0 0 0.35rem;
-  color: var(--accent);
-  font-size: 0.72rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-.current-work-title {
-  margin: 0;
-  font-size: clamp(1.35rem, 2.2vw, 1.8rem);
-  letter-spacing: -0.04em;
-  font-weight: 540;
-}
-.current-work-status {
-  margin: 0.25rem 0 0.55rem;
-  color: var(--muted);
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-.current-work-item { margin: 0; color: #d7d7d1; }
 .page-section.page-section--work {
   width: min(920px, calc(100% - 40px));
 }
