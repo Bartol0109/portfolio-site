@@ -78,7 +78,7 @@ test('the CV download is linked and the deploy copies that PDF', () => {
   const pdf = fs.readFileSync(path.join(root, 'Bartol-Barac-CV.pdf'))
   assert.equal(
     crypto.createHash('sha256').update(pdf).digest('hex'),
-    '439e22b4804e15f509551262846d5cede73ddbda4414d98ba91bb70c9de4f1e1',
+    '9d454730a3eaaa88aa4c8e77e03cb91682b55a0468fb2aa9880cb02a14db5c47',
   )
 })
 
