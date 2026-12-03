@@ -4,6 +4,7 @@ deployment:
     - export DEPLOYPATH=/home/visoradi/public_html/
     - /bin/cp index.html $DEPLOYPATH
     - /bin/cp .htaccess $DEPLOYPATH
+    - /bin/cp Bartol-Barac-CV.pdf $DEPLOYPATH
     - /bin/cp -R api $DEPLOYPATH
     - /bin/cp -R assets $DEPLOYPATH
     - /bin/cp -R favicon $DEPLOYPATH

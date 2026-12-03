@@ -95,7 +95,8 @@ header("Content-Type: application/json; charset=utf-8");
 header("Cache-Control: no-store");
 
 if ($method === "DELETE") {
-  session_start();
+  require_once __DIR__ . "/session.php";
+start_admin_session();
   if (empty($_SESSION["admin_id"])) {
     http_response_code(401);
     echo json_encode(["error" => "Not authenticated"]);
@@ -131,7 +132,8 @@ if ($method !== "POST") {
   exit;
 }
 
-session_start();
+require_once __DIR__ . "/session.php";
+start_admin_session();
 if (empty($_SESSION["admin_id"])) {
   http_response_code(401);
   echo json_encode(["error" => "Not authenticated"]);

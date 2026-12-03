@@ -1,0 +1,6 @@
+Options -Indexes
+
+# Config files are included by PHP on disk. They must not be fetched over HTTP.
+<FilesMatch "(?i)^(config.*\.php)$">
+  Require all denied
+</FilesMatch>

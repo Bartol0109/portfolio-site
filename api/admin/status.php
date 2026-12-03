@@ -10,7 +10,8 @@ if (($_SERVER["REQUEST_METHOD"] ?? "GET") !== "POST") {
   exit;
 }
 
-session_start();
+require __DIR__ . "/../session.php";
+start_admin_session();
 if (!isset($_SESSION["admin_id"])) {
   http_response_code(401);
   echo json_encode(["error" => "Not authenticated"]);
