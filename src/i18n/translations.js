@@ -48,9 +48,6 @@ export const translations = {
     ],
     selected: {
       all: 'See all',
-      prev: 'Previous project',
-      next: 'Next project',
-      dot: 'Show this project',
     },
     about: {
       title: 'About',
@@ -261,9 +258,6 @@ export const translations = {
     ],
     selected: {
       all: 'Svi radovi',
-      prev: 'Prethodni rad',
-      next: 'Sljedeći rad',
-      dot: 'Prikaži ovaj rad',
     },
     about: {
       title: 'O meni',

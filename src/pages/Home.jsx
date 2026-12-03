@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import AboutDeck from '../components/AboutDeck'
 import Sidebar from '../components/Sidebar'
 import { useLanguage } from '../i18n/LanguageContext'
+import { projectText } from '../i18n/translations'
 import { contactFormAction, isDevPreview } from '../lib/devGuard'
 import { FALLBACK_PICKS, loadPortfolioItems, picksFromItems } from '../lib/portfolioData'
 import { useReveal } from '../lib/useReveal'
@@ -37,135 +38,6 @@ const SOCIAL = [
     ),
   },
 ]
-
-function slideImage(project) {
-  if (project?.image) return project.image
-  const extra = (project?.gallery || []).find((image) => image?.image)
-  return extra?.image || ''
-}
-
-function WorkShow({ projects, t }) {
-  const [index, setIndex] = useState(0)
-  const [reduce, setReduce] = useState(false)
-  const [paused, setPaused] = useState(false)
-  const rootRef = useRef(null)
-  const dragX = useRef(null)
-  const swiped = useRef(false)
-  const count = projects.length
-
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const apply = () => setReduce(mq.matches)
-    apply()
-    mq.addEventListener('change', apply)
-    return () => mq.removeEventListener('change', apply)
-  }, [])
-
-  useEffect(() => {
-    if (reduce || paused || count < 2) return undefined
-    const id = window.setInterval(() => setIndex((i) => (i + 1) % count), 4000)
-    return () => window.clearInterval(id)
-  }, [reduce, paused, count])
-
-  const go = (next) => {
-    if (count < 1) return
-    setIndex(((next % count) + count) % count)
-  }
-
-  if (count < 1) return null
-
-  const onKeyDown = (e) => {
-    if (e.key === 'ArrowRight') {
-      e.preventDefault()
-      go(index + 1)
-    } else if (e.key === 'ArrowLeft') {
-      e.preventDefault()
-      go(index - 1)
-    }
-  }
-
-  return (
-    <div
-      className="show"
-      ref={rootRef}
-      role="region"
-      aria-roledescription="carousel"
-      aria-label={t.nav.portfolio}
-      tabIndex={0}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={(e) => {
-        if (!rootRef.current?.contains(e.relatedTarget)) setPaused(false)
-      }}
-      onKeyDown={onKeyDown}
-    >
-      <div
-        className="show-frame"
-        onPointerDown={(e) => { dragX.current = e.clientX }}
-        onPointerUp={(e) => {
-          if (dragX.current == null) return
-          const dx = e.clientX - dragX.current
-          dragX.current = null
-          if (Math.abs(dx) > 48) {
-            swiped.current = true
-            go(dx > 0 ? index - 1 : index + 1)
-          }
-        }}
-        onClickCapture={(e) => {
-          if (!swiped.current) return
-          e.preventDefault()
-          e.stopPropagation()
-          swiped.current = false
-        }}
-        onPointerCancel={() => { dragX.current = null }}
-      >
-        {projects.map((project, i) => {
-          const on = i === index
-          return (
-            <Link
-              key={project.id}
-              className={`show-slide${on ? ' is-on' : ''}`}
-              to={`/portfolio/${project.id}`}
-              state={{ project }}
-              aria-hidden={!on}
-              tabIndex={on ? 0 : -1}
-            >
-              <span className="show-photo">
-                <img src={slideImage(project)} alt="" />
-                <span className="show-title">{project.title}</span>
-              </span>
-            </Link>
-          )
-        })}
-      </div>
-      <div className="show-controls">
-        <button type="button" className="show-arrow" aria-label={t.selected.prev} onClick={() => go(index - 1)}>
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-            <path d="M10 3 5 8l5 5" />
-          </svg>
-        </button>
-        <div className="show-dots">
-          {projects.map((project, i) => (
-            <button
-              key={project.id}
-              type="button"
-              className={i === index ? 'is-on' : ''}
-              aria-label={`${t.selected.dot}: ${project.title}`}
-              aria-current={i === index ? 'true' : undefined}
-              onClick={() => setIndex(i)}
-            />
-          ))}
-        </div>
-        <button type="button" className="show-arrow" aria-label={t.selected.next} onClick={() => go(index + 1)}>
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-            <path d="M6 3l5 5-5 5" />
-          </svg>
-        </button>
-      </div>
-    </div>
-  )
-}
 
 function HeroKicker({ lines }) {
   const [shown, setShown] = useState('')
@@ -326,7 +198,24 @@ export default function Home() {
         </section>
 
         <section id="work" className="page-section page-section--work">
-          <WorkShow projects={picks.filter((project) => slideImage(project))} t={t} />
+          <div className="pick-list">
+            {picks.map((project, index) => {
+              const text = projectText(t, project)
+              return (
+                <Link key={project.id} to={`/portfolio/${project.id}`} state={{ project }} className="pick">
+                  <span className="pick-index">0{index + 1}</span>
+                  <span className="pick-copy">
+                    <span className="pick-meta">{text.category}{project.year ? ` · ${project.year}` : ''}</span>
+                    <span className="pick-title">{project.title}</span>
+                    <span className="pick-desc">{text.description}</span>
+                  </span>
+                  <span className="pick-shot">
+                    <img src={project.image} alt="" />
+                  </span>
+                </Link>
+              )
+            })}
+          </div>
           <Link to="/portfolio" className="text-link">{t.selected.all}</Link>
         </section>
       </div>
