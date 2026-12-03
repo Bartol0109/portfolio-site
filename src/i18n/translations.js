@@ -49,10 +49,6 @@ export const translations = {
     selected: {
       title: 'Selected work',
       note: 'Projects from my degree.',
-      current: 'Currently working on',
-      currentTitle: 'SHADA | Boxing Trainer | Strike Counter',
-      currentStatus: 'In development',
-      currentItem: 'SHADA turns your iPhone into a personal boxing trainer. Built in SwiftUI on Apple\'s Vision framework, it tracks your body\'s skeleton in real time through the camera, following your shoulders, elbows, wrists and fists to detect and count every strike as you shadowbox. All processing happens on the device, so no video ever leaves your phone. Each session is saved, so you can review your training history and watch your progress grow over time.',
       all: 'See all',
       show: 'Selected projects',
       prev: 'Previous project',
@@ -269,10 +265,6 @@ export const translations = {
     selected: {
       title: 'Odabrani radovi',
       note: 'Zadaci s fakulteta.',
-      current: 'Trenutno radim na',
-      currentTitle: 'SHADA | Boxing Trainer | Strike Counter',
-      currentStatus: 'U razvoju',
-      currentItem: 'SHADA pretvara tvoj iPhone u osobnog boksačkog trenera. Izrađena je u SwiftUI-u na Appleovom Vision frameworku. Preko kamere u stvarnom vremenu prati kostur tijela, ramena, laktove, zapešća i šake, te prepoznaje i broji svaki udarac dok shadowboxaš. Sva obrada događa se na uređaju, pa video nikad ne napušta telefon. Svaka sesija se sprema, pa možeš pregledati povijest treninga i gledati kako napredak raste s vremenom.',
       all: 'Svi radovi',
       show: 'Odabrani radovi',
       prev: 'Prethodni rad',
