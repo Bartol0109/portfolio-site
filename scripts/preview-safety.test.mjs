@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -65,6 +66,22 @@ test('hero no longer mounts the orbit or the play watermark', () => {
   assert.match(home, /Bartol Barać/)
 })
 
+test('the CV download is linked and the deploy copies that PDF', () => {
+  const home = read('src/pages/Home.jsx')
+  assert.match(home, /href="\/Bartol-Barac-CV\.pdf"/)
+  assert.match(home, /download="Bartol-Barac-CV\.pdf"/)
+  assert.match(home, /t\.hero\.cv/)
+  assert.equal(translations.en.hero.cv, 'Download CV')
+  assert.match(read('.cpanel.yml'), /\/bin\/cp Bartol-Barac-CV\.pdf \$DEPLOYPATH/)
+  assert.match(read('deploy.mjs'), /Bartol-Barac-CV\.pdf/)
+  assert.match(read('vite.config.js'), /copyCv/)
+  const pdf = fs.readFileSync(path.join(root, 'Bartol-Barac-CV.pdf'))
+  assert.equal(
+    crypto.createHash('sha256').update(pdf).digest('hex'),
+    '439e22b4804e15f509551262846d5cede73ddbda4414d98ba91bb70c9de4f1e1',
+  )
+})
+
 test('vite dev server refuses API writes', () => {
   const config = read('vite.config.js')
   assert.match(config, /devWriteGuard/)
@@ -73,7 +90,19 @@ test('vite dev server refuses API writes', () => {
 
 test('Croatian and English expose the same copy structure', () => {
   assert.deepEqual(shape(translations.en), shape(translations.hr))
-  assert.ok(translations.en.about.cards.length >= 5)
+  assert.equal(translations.en.about.sections.length, 2)
+  assert.equal(translations.en.about.sections[1].items.length, 11)
+  assert.equal(translations.en.about.sections[0].title, 'About me')
+  assert.equal(translations.en.about.sections[1].title, 'How I learned what I use')
+  assert.match(translations.en.about.site, /React, Vite and Tailwind CSS/)
+  assert.equal(translations.en.selected.currentTitle, 'SHADA | Boxing Trainer | Strike Counter')
+  assert.equal(translations.en.selected.current, 'Currently working on')
+  assert.equal(translations.en.selected.currentStatus, 'In development')
+  assert.match(translations.en.selected.currentItem, /personal boxing trainer/)
+  assert.doesNotMatch(translations.en.selected.currentItem, /Boxing Stats/)
+  assert.match(translations.en.projects['12'].description, /currently in development/)
+  assert.doesNotMatch(translations.en.projects['12'].description, /June 2026|lipanj 2026/)
+  assert.doesNotMatch(translations.hr.projects['12'].description, /June 2026|lipanj 2026/)
   assert.equal(translations.en.orbit.skills.length, translations.hr.orbit.skills.length)
   assert.equal(translations.en.hero.desc, 'Available for work.')
   assert.equal(translations.hr.hero.desc, 'Dostupan za posao.')
@@ -97,4 +126,6 @@ test('Croatian and English expose the same copy structure', () => {
   ].join('\n')
   assert.doesNotMatch(headlines, /I code\.|Programiram|I build interfaces|Pravim sučelja/)
   assert.doesNotMatch(JSON.stringify(translations), /student|I study|Studiram|studira/i)
+  assert.doesNotMatch(JSON.stringify(translations), /TypeScript|typescript/)
+  assert.doesNotMatch(JSON.stringify(translations), /Five short notes|Photo coming|Slika stiže/)
 })

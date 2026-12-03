@@ -1,7 +1,23 @@
 import { defineConfig } from "vite"
 import react from "@vitejs/plugin-react"
 import tailwindcss from "@tailwindcss/vite"
+import fs from "node:fs"
 import path from "path"
+
+const cvName = "Bartol-Barac-CV.pdf"
+
+function copyCv() {
+  return {
+    name: "copy-cv",
+    apply: "build",
+    closeBundle() {
+      const src = path.resolve(__dirname, cvName)
+      const destDir = path.resolve(__dirname, "dist")
+      fs.mkdirSync(destDir, { recursive: true })
+      fs.copyFileSync(src, path.join(destDir, cvName))
+    },
+  }
+}
 
 function devWriteGuard() {
   return {
@@ -29,7 +45,7 @@ function devWriteGuard() {
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), devWriteGuard()],
+  plugins: [react(), tailwindcss(), devWriteGuard(), copyCv()],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

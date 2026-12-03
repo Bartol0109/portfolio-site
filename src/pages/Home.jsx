@@ -324,6 +324,12 @@ export default function Home() {
             <h2 className="section-title">{t.selected.title}</h2>
             <p className="section-note">{t.selected.note}</p>
           </div>
+          <div className="current-work">
+            <p className="current-work-label">{t.selected.current}</p>
+            <p className="current-work-title">{t.selected.currentTitle}</p>
+            <p className="current-work-status">{t.selected.currentStatus}</p>
+            <p className="current-work-item">{t.selected.currentItem}</p>
+          </div>
           <WorkShow projects={picks} t={t} />
           <div className="pick-list">
             {picks.map((project, index) => {
