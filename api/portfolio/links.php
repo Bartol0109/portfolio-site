@@ -4,7 +4,8 @@ declare(strict_types=1);
 header("Content-Type: application/json; charset=utf-8");
 header("Cache-Control: no-store");
 
-session_start();
+require __DIR__ . "/../session.php";
+start_admin_session();
 if (empty($_SESSION["admin_id"])) {
     http_response_code(401);
     echo json_encode(["error" => "Not authenticated"]);
@@ -60,6 +61,14 @@ if (!in_array($type, $allowed, true)) {
 if (mb_strlen($url) > 255) {
     http_response_code(400);
     echo json_encode(["error" => "URL too long (max 255)"]);
+    exit;
+}
+$parts = parse_url($url);
+$scheme = strtolower((string)($parts["scheme"] ?? ""));
+$host = (string)($parts["host"] ?? "");
+if (!in_array($scheme, ["http", "https"], true) || $host === "") {
+    http_response_code(400);
+    echo json_encode(["error" => "URL must start with http:// or https://"]);
     exit;
 }
 

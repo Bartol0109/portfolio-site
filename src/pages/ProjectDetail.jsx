@@ -3,6 +3,16 @@ import { useLocation, useParams, Link, useNavigate } from 'react-router-dom'
 import { useLanguage } from '../i18n/LanguageContext'
 import { projectText } from '../i18n/translations'
 
+function safeHttpUrl(url) {
+  try {
+    const parsed = new URL(url, window.location.origin)
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') return parsed.href
+  } catch {
+    /* ignore malformed links */
+  }
+  return ''
+}
+
 const STATIC_PROJECTS = {
   p1: { id: 'p1', category: 'Web Design', title: 'Construction Company Website', description: 'I built a landing page for a construction company. It is meant to be clicked through, not only read.', image: '/slike/Portfolio1.jpeg', year: 2026 },
   p2: { id: 'p2', category: 'College Project', title: 'Javascript Coding', description: 'A JavaScript exercise from class. I added a search field, a filter, and a few objects that move.', image: '/slike/Portfolio2.png', year: 2024 },
@@ -187,17 +197,24 @@ function LinksSection({ project, isAdmin, onLinksChange }) {
     <div className="project-detail-links">
       {links.length > 0 ? (
         <div className="project-links-list">
-          {links.map(link => (
+          {links.map(link => {
+            const href = safeHttpUrl(link.url)
+            return (
             <div key={link.id} className="project-link-item">
-              <a href={link.url} target="_blank" rel="noopener noreferrer" className="project-link-btn">
-                {LINK_ICONS[link.type]}
-                <span>{link.type}</span>
-              </a>
+              {href ? (
+                <a href={href} target="_blank" rel="noopener noreferrer" className="project-link-btn">
+                  {LINK_ICONS[link.type]}
+                  <span>{link.type}</span>
+                </a>
+              ) : (
+                <span className="project-link-btn">{link.type}</span>
+              )}
               {isAdmin && (
                 <button className="project-link-remove" onClick={() => removeLink(link.id)} title="Remove">×</button>
               )}
             </div>
-          ))}
+            )
+          })}
         </div>
       ) : (
         !isAdmin && <p className="project-detail-empty">No links added yet.</p>

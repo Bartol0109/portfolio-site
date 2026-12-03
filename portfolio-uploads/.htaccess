@@ -1,4 +1,17 @@
-# Prevent script execution in upload directory
-<FilesMatch "\.(php|phtml|php5|phar)$">
+# Uploaded files are images only. Do not execute anything placed here.
+Options -Indexes -ExecCGI
+RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8 .phar .pht .phps .cgi .pl
+
+<IfModule mod_php.c>
+  php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+  php_flag engine off
+</IfModule>
+<IfModule mod_php8.c>
+  php_flag engine off
+</IfModule>
+
+<FilesMatch "(?i)\.(php|phtml|pht|phar|phps|cgi|pl|py|asp|aspx|shtml|svg|htaccess)$">
   Require all denied
 </FilesMatch>

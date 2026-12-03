@@ -4,7 +4,8 @@ declare(strict_types=1);
 header("Content-Type: application/json; charset=utf-8");
 header("Cache-Control: no-store");
 
-session_start();
+require __DIR__ . "/../session.php";
+start_admin_session();
 if (empty($_SESSION["admin_id"])) {
     http_response_code(401);
     echo json_encode(["error" => "Not authenticated"]);
@@ -28,8 +29,13 @@ if ($method === "DELETE") {
         $stmt->execute([$id]);
         $row = $stmt->fetch();
         if ($row && $row["image_path"] !== "") {
-            $abs = realpath(__DIR__ . "/../..") . $row["image_path"];
-            if ($abs && file_exists($abs)) @unlink($abs);
+            $root = realpath(__DIR__ . "/../..");
+            $uploads = $root ? realpath($root . "/portfolio-uploads") : false;
+            $candidate = $root . (string)$row["image_path"];
+            $real = realpath($candidate);
+            if ($uploads && $real && strpos($real, $uploads . DIRECTORY_SEPARATOR) === 0) {
+                @unlink($real);
+            }
         }
         $pdo->prepare("DELETE FROM portfolio_gallery WHERE id = ?")->execute([$id]);
         echo json_encode(["ok" => true]);

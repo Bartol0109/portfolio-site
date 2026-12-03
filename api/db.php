@@ -12,11 +12,11 @@ try {
     PDO::ATTR_EMULATE_PREPARES => false,
   ]);
 } catch (Throwable $e) {
+  error_log("db.php: " . $e->getMessage());
   http_response_code(500);
   header("Content-Type: application/json; charset=utf-8");
   echo json_encode([
     "error" => "DB connection failed",
-    "message" => $e->getMessage(),
   ]);
   exit;
 }

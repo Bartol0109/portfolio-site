@@ -82,6 +82,27 @@ test('the CV download is linked and the deploy copies that PDF', () => {
   )
 })
 
+test('public responses set basic security headers and uploads cannot run scripts', () => {
+  const htaccess = read('.htaccess')
+  assert.match(htaccess, /X-Content-Type-Options "nosniff"/)
+  assert.match(htaccess, /X-Frame-Options "DENY"/)
+  assert.match(htaccess, /Strict-Transport-Security/)
+  assert.match(htaccess, /RewriteCond %\{HTTPS\} !=on/)
+  assert.match(htaccess, /Options -Indexes/)
+  for (const dir of ['blog-uploads/.htaccess', 'portfolio-uploads/.htaccess']) {
+    const rules = read(dir)
+    assert.match(rules, /php\|phtml/)
+    assert.match(rules, /Require all denied/)
+    assert.match(rules, /Options -Indexes -ExecCGI/)
+  }
+  assert.match(read('api/.htaccess'), /config\.\*/)
+  assert.match(read('api/db.php'), /error_log/)
+  assert.doesNotMatch(read('api/db.php'), /"message" => \$e->getMessage\(\)/)
+  assert.match(read('api/admin/login.php'), /login_is_limited/)
+  assert.match(read('api/admin/login.php'), /session_regenerate_id\(true\)/)
+  assert.match(read('api/portfolio/links.php'), /http", "https"/)
+})
+
 test('vite dev server refuses API writes', () => {
   const config = read('vite.config.js')
   assert.match(config, /devWriteGuard/)

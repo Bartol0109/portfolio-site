@@ -4,7 +4,8 @@ declare(strict_types=1);
 header("Content-Type: application/json; charset=utf-8");
 header("Cache-Control: no-store");
 
-session_start();
+require __DIR__ . "/../session.php";
+start_admin_session();
 $_SESSION = [];
 
 if (ini_get("session.use_cookies")) {
