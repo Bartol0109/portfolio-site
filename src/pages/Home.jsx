@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom'
 import AboutDeck from '../components/AboutDeck'
 import Sidebar from '../components/Sidebar'
 import { useLanguage } from '../i18n/LanguageContext'
-import { projectText } from '../i18n/translations'
 import { contactFormAction, isDevPreview } from '../lib/devGuard'
 import { FALLBACK_PICKS, loadPortfolioItems, picksFromItems } from '../lib/portfolioData'
 import { useReveal } from '../lib/useReveal'
@@ -39,6 +38,12 @@ const SOCIAL = [
   },
 ]
 
+function slideImage(project) {
+  if (project?.image) return project.image
+  const extra = (project?.gallery || []).find((image) => image?.image)
+  return extra?.image || ''
+}
+
 function WorkShow({ projects, t }) {
   const [index, setIndex] = useState(0)
   const [reduce, setReduce] = useState(false)
@@ -58,11 +63,16 @@ function WorkShow({ projects, t }) {
 
   useEffect(() => {
     if (reduce || paused || count < 2) return undefined
-    const id = window.setInterval(() => setIndex((i) => (i + 1) % count), 5000)
+    const id = window.setInterval(() => setIndex((i) => (i + 1) % count), 4000)
     return () => window.clearInterval(id)
   }, [reduce, paused, count])
 
-  const go = (next) => setIndex(((next % count) + count) % count)
+  const go = (next) => {
+    if (count < 1) return
+    setIndex(((next % count) + count) % count)
+  }
+
+  if (count < 1) return null
 
   const onKeyDown = (e) => {
     if (e.key === 'ArrowRight') {
@@ -80,7 +90,8 @@ function WorkShow({ projects, t }) {
       ref={rootRef}
       role="region"
       aria-roledescription="carousel"
-      aria-label={t.selected.show}
+      aria-label={t.nav.portfolio}
+      tabIndex={0}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
@@ -110,7 +121,6 @@ function WorkShow({ projects, t }) {
         onPointerCancel={() => { dragX.current = null }}
       >
         {projects.map((project, i) => {
-          const text = projectText(t, project)
           const on = i === index
           return (
             <Link
@@ -122,12 +132,8 @@ function WorkShow({ projects, t }) {
               tabIndex={on ? 0 : -1}
             >
               <span className="show-photo">
-                <img src={project.image} alt="" />
-              </span>
-              <span className="show-copy">
-                <span className="show-meta">{text.category}{project.year ? ` · ${project.year}` : ''}</span>
+                <img src={slideImage(project)} alt="" />
                 <span className="show-title">{project.title}</span>
-                <span className="show-tag">{text.description}</span>
               </span>
             </Link>
           )
@@ -320,29 +326,7 @@ export default function Home() {
         </section>
 
         <section id="work" className="page-section page-section--work">
-          <div className="section-head">
-            <h2 className="section-title">{t.selected.title}</h2>
-            <p className="section-note">{t.selected.note}</p>
-          </div>
-          <WorkShow projects={picks} t={t} />
-          <div className="pick-list">
-            {picks.map((project, index) => {
-              const text = projectText(t, project)
-              return (
-                <Link key={project.id} to={`/portfolio/${project.id}`} state={{ project }} className="pick">
-                  <span className="pick-index">0{index + 1}</span>
-                  <span className="pick-copy">
-                    <span className="pick-meta">{text.category}{project.year ? ` · ${project.year}` : ''}</span>
-                    <span className="pick-title">{project.title}</span>
-                    <span className="pick-desc">{text.description}</span>
-                  </span>
-                  <span className="pick-shot">
-                    <img src={project.image} alt="" />
-                  </span>
-                </Link>
-              )
-            })}
-          </div>
+          <WorkShow projects={picks.filter((project) => slideImage(project))} t={t} />
           <Link to="/portfolio" className="text-link">{t.selected.all}</Link>
         </section>
       </div>
