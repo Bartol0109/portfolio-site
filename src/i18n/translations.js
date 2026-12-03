@@ -47,10 +47,7 @@ export const translations = {
       { num: 'Design', label: '' },
     ],
     selected: {
-      title: 'Selected work',
-      note: 'Projects from my degree.',
       all: 'See all',
-      show: 'Selected projects',
       prev: 'Previous project',
       next: 'Next project',
       dot: 'Show this project',
@@ -263,10 +260,7 @@ export const translations = {
       { num: 'Design', label: '' },
     ],
     selected: {
-      title: 'Odabrani radovi',
-      note: 'Zadaci s fakulteta.',
       all: 'Svi radovi',
-      show: 'Odabrani radovi',
       prev: 'Prethodni rad',
       next: 'Sljedeći rad',
       dot: 'Prikaži ovaj rad',
